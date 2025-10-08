@@ -5,7 +5,6 @@ export default function SummaryDashboard({ data }) {
 
   const { thongKeTuan, thongKeTheoKhoa, tongCong } = data;
 
-  // Safe check - đảm bảo có dữ liệu
   if (!thongKeTuan || !thongKeTheoKhoa || !tongCong) {
     return (
       <div className="text-center py-12">
@@ -43,67 +42,74 @@ export default function SummaryDashboard({ data }) {
         />
       </section>
 
-      {/* Phần III: Thống kê theo khoa */}
+      {/* Phần III: Thống kê theo khoa - ✅ FIXED */}
       <section className="bg-white rounded-lg shadow p-6">
         <h2 className="text-xl font-bold mb-4 text-gray-800">III. Thống kê theo khoa/bộ môn</h2>
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200 border">
+          <table className="min-w-full divide-y divide-gray-200 border text-sm">
             <thead className="bg-gray-50">
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-700 uppercase border-r">Khoa/Bộ môn</th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-700 uppercase border-r" colSpan="3">Buổi học chưa ghi sổ đầu bài</th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-700 uppercase border-r" colSpan="3">Giảng viên chưa ghi sổ đầu bài</th>
-                <th className="px-4 py-3 text-center text-xs font-medium text-gray-700 uppercase" colSpan="3">Sinh viên vắng</th>
+                <th rowSpan="2" className="px-3 py-3 text-left text-xs font-medium text-gray-700 uppercase border-r border-b">
+                  Khoa/Bộ môn
+                </th>
+                <th colSpan="3" className="px-3 py-2 text-center text-xs font-medium text-gray-700 uppercase border-r border-b">
+                  Buổi học chưa ghi sổ đầu bài
+                </th>
+                <th colSpan="3" className="px-3 py-2 text-center text-xs font-medium text-gray-700 uppercase border-r border-b">
+                  Giảng viên chưa ghi sổ đầu bài
+                </th>
+                <th colSpan="3" className="px-3 py-2 text-center text-xs font-medium text-gray-700 uppercase border-b">
+                  Sinh viên vắng
+                </th>
               </tr>
               <tr className="bg-gray-100">
-                <th className="px-4 py-2 text-xs font-medium text-gray-600 border-r"></th>
-                <th className="px-4 py-2 text-xs font-medium text-gray-600 border-r">Số lượt chưa ghi</th>
-                <th className="px-4 py-2 text-xs font-medium text-gray-600 border-r">Số lượt phân công</th>
-                <th className="px-4 py-2 text-xs font-medium text-gray-600 border-r">Tỷ lệ</th>
-                <th className="px-4 py-2 text-xs font-medium text-gray-600 border-r">Số GV chưa ghi</th>
-                <th className="px-4 py-2 text-xs font-medium text-gray-600 border-r">Số GV được phân công</th>
-                <th className="px-4 py-2 text-xs font-medium text-gray-600 border-r">Tỷ lệ</th>
-                <th className="px-4 py-2 text-xs font-medium text-gray-600 border-r">Tổng số lượt vắng</th>
-                <th className="px-4 py-2 text-xs font-medium text-gray-600 border-r">Tổng số lượt</th>
-                <th className="px-4 py-2 text-xs font-medium text-gray-600">Tỷ lệ</th>
+                <th className="px-3 py-2 text-xs font-medium text-gray-600 border-r">Số lượt chưa ghi</th>
+                <th className="px-3 py-2 text-xs font-medium text-gray-600 border-r">Số lượt phân công</th>
+                <th className="px-3 py-2 text-xs font-medium text-gray-600 border-r">Tỷ lệ</th>
+                <th className="px-3 py-2 text-xs font-medium text-gray-600 border-r">Số GV chưa ghi</th>
+                <th className="px-3 py-2 text-xs font-medium text-gray-600 border-r">Số GV được phân công</th>
+                <th className="px-3 py-2 text-xs font-medium text-gray-600 border-r">Tỷ lệ</th>
+                <th className="px-3 py-2 text-xs font-medium text-gray-600 border-r">Tổng số lượt vắng</th>
+                <th className="px-3 py-2 text-xs font-medium text-gray-600 border-r">Tổng số lượt</th>
+                <th className="px-3 py-2 text-xs font-medium text-gray-600">Tỷ lệ</th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
               {thongKeTheoKhoa && thongKeTheoKhoa.length > 0 ? (
                 thongKeTheoKhoa.map((khoa, idx) => (
                   <tr key={idx} className="hover:bg-gray-50">
-                    <td className="px-4 py-2 text-sm text-gray-900 border-r font-medium">{khoa.ten_khoa}</td>
-                    <td className="px-4 py-2 text-sm text-gray-900 border-r text-right">{khoa.so_luot_buoi_hoc_chua_ghi_so || 0}</td>
-                    <td className="px-4 py-2 text-sm text-gray-900 border-r text-right">{khoa.so_luot_buoi_hoc_phan_cong || 0}</td>
-                    <td className="px-4 py-2 text-sm text-gray-900 border-r text-right">{khoa.ty_le_buoi_hoc_chua_ghi_so || '0%'}</td>
-                    <td className="px-4 py-2 text-sm text-gray-900 border-r text-right">{khoa.so_giang_vien_chua_ghi_so || 0}</td>
-                    <td className="px-4 py-2 text-sm text-gray-900 border-r text-right">{khoa.so_giang_vien_phan_cong || 0}</td>
-                    <td className="px-4 py-2 text-sm text-gray-900 border-r text-right">{khoa.ty_le_giang_vien_chua_ghi_so || '0%'}</td>
-                    <td className="px-4 py-2 text-sm text-gray-900 border-r text-right">{khoa.tong_so_luot_sinh_vien_vang || 0}</td>
-                    <td className="px-4 py-2 text-sm text-gray-900 border-r text-right">{khoa.tong_so_luot_sinh_vien || 0}</td>
-                    <td className="px-4 py-2 text-sm text-gray-900 text-right">{khoa.ty_le_sinh_vien_vang || '0%'}</td>
+                    <td className="px-3 py-2 text-gray-900 border-r font-medium">{khoa.ten_khoa}</td>
+                    <td className="px-3 py-2 text-gray-900 border-r text-right">{khoa.so_luot_buoi_hoc_chua_ghi_so || 0}</td>
+                    <td className="px-3 py-2 text-gray-900 border-r text-right">{khoa.so_luot_buoi_hoc_phan_cong || 0}</td>
+                    <td className="px-3 py-2 text-gray-900 border-r text-right">{khoa.ty_le_buoi_hoc_chua_ghi_so || '0%'}</td>
+                    <td className="px-3 py-2 text-gray-900 border-r text-right">{khoa.so_giang_vien_chua_ghi_so || 0}</td>
+                    <td className="px-3 py-2 text-gray-900 border-r text-right">{khoa.so_giang_vien_phan_cong || 0}</td>
+                    <td className="px-3 py-2 text-gray-900 border-r text-right">{khoa.ty_le_giang_vien_chua_ghi_so || '0%'}</td>
+                    <td className="px-3 py-2 text-gray-900 border-r text-right">{khoa.tong_so_luot_sinh_vien_vang || 0}</td>
+                    <td className="px-3 py-2 text-gray-900 border-r text-right">{khoa.tong_so_luot_sinh_vien || 0}</td>
+                    <td className="px-3 py-2 text-gray-900 text-right">{khoa.ty_le_sinh_vien_vang || '0%'}</td>
                   </tr>
                 ))
               ) : (
                 <tr>
-                  <td colSpan="10" className="px-4 py-4 text-center text-gray-500">
+                  <td colSpan="10" className="px-3 py-4 text-center text-gray-500">
                     Không có dữ liệu theo khoa
                   </td>
                 </tr>
               )}
-              {/* Tổng cộng */}
+              {/* Dòng Tổng - ✅ FIXED */}
               {tongCong && (
                 <tr className="bg-blue-50 font-bold">
-                  <td className="px-4 py-2 text-sm text-gray-900 border-r">{tongCong.ten_khoa || 'Tổng'}</td>
-                  <td className="px-4 py-2 text-sm text-gray-900 border-r text-right">{tongCong.so_luot_buoi_hoc_chua_ghi_so || 0}</td>
-                  <td className="px-4 py-2 text-sm text-gray-900 border-r text-right">{tongCong.so_luot_buoi_hoc_phan_cong || 0}</td>
-                  <td className="px-4 py-2 text-sm text-gray-900 border-r text-right">{tongCong.ty_le_buoi_hoc_chua_ghi_so || '0%'}</td>
-                  <td className="px-4 py-2 text-sm text-gray-900 border-r text-right">{tongCong.so_giang_vien_chua_ghi_so || 0}</td>
-                  <td className="px-4 py-2 text-sm text-gray-900 border-r text-right">{tongCong.so_giang_vien_phan_cong || 0}</td>
-                  <td className="px-4 py-2 text-sm text-gray-900 border-r text-right">{tongCong.ty_le_giang_vien_chua_ghi_so || '0%'}</td>
-                  <td className="px-4 py-2 text-sm text-gray-900 border-r text-right">{tongCong.tong_so_luot_sinh_vien_vang || 0}</td>
-                  <td className="px-4 py-2 text-sm text-gray-900 border-r text-right">{tongCong.tong_so_luot_sinh_vien || 0}</td>
-                  <td className="px-4 py-2 text-sm text-gray-900 text-right">{tongCong.ty_le_sinh_vien_vang || '0%'}</td>
+                  <td className="px-3 py-2 text-gray-900 border-r">{tongCong.ten_khoa || 'Tổng'}</td>
+                  <td className="px-3 py-2 text-gray-900 border-r text-right">{tongCong.so_luot_buoi_hoc_chua_ghi_so || 0}</td>
+                  <td className="px-3 py-2 text-gray-900 border-r text-right">{tongCong.so_luot_buoi_hoc_phan_cong || 0}</td>
+                  <td className="px-3 py-2 text-gray-900 border-r text-right">{tongCong.ty_le_buoi_hoc_chua_ghi_so || '0%'}</td>
+                  <td className="px-3 py-2 text-gray-900 border-r text-right">{tongCong.so_giang_vien_chua_ghi_so || 0}</td>
+                  <td className="px-3 py-2 text-gray-900 border-r text-right">{tongCong.so_giang_vien_phan_cong || 0}</td>
+                  <td className="px-3 py-2 text-gray-900 border-r text-right">{tongCong.ty_le_giang_vien_chua_ghi_so || '0%'}</td>
+                  <td className="px-3 py-2 text-gray-900 border-r text-right">{tongCong.tong_so_luot_sinh_vien_vang || 0}</td>
+                  <td className="px-3 py-2 text-gray-900 border-r text-right">{tongCong.tong_so_luot_sinh_vien || 0}</td>
+                  <td className="px-3 py-2 text-gray-900 text-right">{tongCong.ty_le_sinh_vien_vang || '0%'}</td>
                 </tr>
               )}
             </tbody>
@@ -114,7 +120,6 @@ export default function SummaryDashboard({ data }) {
   );
 }
 
-// Component hiển thị stat card
 function StatCard({ label, value, color = 'blue', large = false }) {
   const colors = {
     blue: 'bg-blue-50 border-blue-200 text-blue-900',
