@@ -84,20 +84,6 @@ export default function SummaryDashboard({ data }) {
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200 border text-sm">
             <thead className="bg-gray-50">
-              {/* <tr>
-                <th rowSpan="2" className="px-3 py-3 text-left text-xs font-medium text-gray-700 uppercase border-r border-b">
-                  Khoa/Bộ môn
-                </th>
-                <th colSpan="3" className="px-3 py-2 text-center text-xs font-medium text-gray-700 uppercase border-r border-b">
-                  Buổi học chưa ghi sổ đầu bài
-                </th>
-                <th colSpan="3" className="px-3 py-2 text-center text-xs font-medium text-gray-700 uppercase border-r border-b">
-                  Giảng viên chưa ghi sổ đầu bài
-                </th>
-                <th colSpan="3" className="px-3 py-2 text-center text-xs font-medium text-gray-700 uppercase border-b">
-                  Sinh viên vắng
-                </th>
-              </tr> */}
               <tr className="bg-gray-100 border-b">
                 <th className="px-3 py-3 text-left text-xs font-medium text-gray-700 uppercase border-r border-b">
                   Khoa/Bộ môn
