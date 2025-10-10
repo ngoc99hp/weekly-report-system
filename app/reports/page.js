@@ -42,7 +42,6 @@ export default function ReportsPage() {
       const result = await res.json();
 
       if (result.status === 'success') {
-        // Quan trọng: Giữ nguyên cấu trúc data từ API
         setData(result.data);
       } else {
         setError(result.message || 'Lỗi khi tải dữ liệu');
@@ -127,8 +126,8 @@ export default function ReportsPage() {
               <SummaryDashboard data={data} />
             ) : (
               <div className="space-y-6">
-                {/* Kiểm tra xem có bảng thống kê không */}
-                {data.details ? (
+                {/* ✅ FIX: Luôn check data.details trước */}
+                {data.details && Array.isArray(data.details) ? (
                   <>
                     {/* Bảng chi tiết */}
                     <div>
@@ -151,82 +150,125 @@ export default function ReportsPage() {
                         </h2>
                         
                         {/* Sheet KhongGhiSoDauBai */}
-                        {activeTab === SHEET_NAMES.KHONG_GHI_SO_DAU_BAI && (
+                        {activeTab === SHEET_NAMES.KHONG_GHI_SO_DAU_BAI && Array.isArray(data.summary) && (
                           <div className="overflow-x-auto">
                             <table className="min-w-full divide-y divide-gray-200 border border-gray-200">
                               <thead className="bg-gray-50">
                                 <tr>
-                                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-700 uppercase border-r">Khoa/Bộ môn</th>
-                                  <th className="px-4 py-3 text-center text-xs font-medium text-gray-700 uppercase">Số giảng viên chưa ghi</th>
+                                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-700 uppercase border-r">
+                                    Khoa/Bộ môn
+                                  </th>
+                                  <th className="px-4 py-3 text-center text-xs font-medium text-gray-700 uppercase">
+                                    Số giảng viên chưa ghi
+                                  </th>
                                 </tr>
                               </thead>
                               <tbody className="bg-white divide-y divide-gray-200">
-                                {data.summary.map((row, idx) => (
-                                  <tr key={idx} className="hover:bg-gray-50">
-                                    <td className="px-4 py-2 text-sm text-gray-900 border-r">{row.ten_khoa}</td>
-                                    <td className="px-4 py-2 text-sm text-gray-900 text-center">{row.sogiangvien || 0}</td>
+                                {data.summary.length > 0 ? (
+                                  data.summary.map((row, idx) => (
+                                    <tr key={idx} className="hover:bg-gray-50">
+                                      <td className="px-4 py-2 text-sm text-gray-900 border-r">
+                                        {row.ten_khoa}
+                                      </td>
+                                      <td className="px-4 py-2 text-sm text-gray-900 text-center">
+                                        {row.sogiangvien || 0}
+                                      </td>
+                                    </tr>
+                                  ))
+                                ) : (
+                                  <tr>
+                                    <td colSpan="2" className="px-4 py-4 text-center text-gray-500">
+                                      Không có dữ liệu thống kê
+                                    </td>
                                   </tr>
-                                ))}
+                                )}
                               </tbody>
                             </table>
                           </div>
                         )}
 
                         {/* Sheet PhanCongGiangDay */}
-                        {activeTab === SHEET_NAMES.PHAN_CONG_GIANG_DAY && (
+                        {activeTab === SHEET_NAMES.PHAN_CONG_GIANG_DAY && 
+                         data.summary && 
+                         typeof data.summary === 'object' && 
+                         !Array.isArray(data.summary) && (
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             {/* Số lượt buổi học */}
-                            <div>
-                              <h3 className="text-base font-semibold mb-3">Số lượt buổi học phân công</h3>
-                              <div className="overflow-x-auto">
-                                <table className="min-w-full divide-y divide-gray-200 border border-gray-200">
-                                  <thead className="bg-gray-50">
-                                    <tr>
-                                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-700 uppercase border-r">Khoa/Bộ môn</th>
-                                      <th className="px-4 py-3 text-center text-xs font-medium text-gray-700 uppercase">Số lượt</th>
-                                    </tr>
-                                  </thead>
-                                  <tbody className="bg-white divide-y divide-gray-200">
-                                    {data.summary.buoiHoc.map((row, idx) => (
-                                      <tr key={idx} className="hover:bg-gray-50">
-                                        <td className="px-4 py-2 text-sm text-gray-900 border-r">{row.ten_khoa}</td>
-                                        <td className="px-4 py-2 text-sm text-gray-900 text-center">{row.so_luot || 0}</td>
+                            {data.summary.buoiHoc && Array.isArray(data.summary.buoiHoc) && (
+                              <div>
+                                <h3 className="text-base font-semibold mb-3">
+                                  Số lượt buổi học phân công
+                                </h3>
+                                <div className="overflow-x-auto">
+                                  <table className="min-w-full divide-y divide-gray-200 border border-gray-200">
+                                    <thead className="bg-gray-50">
+                                      <tr>
+                                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-700 uppercase border-r">
+                                          Khoa/Bộ môn
+                                        </th>
+                                        <th className="px-4 py-3 text-center text-xs font-medium text-gray-700 uppercase">
+                                          Số lượt
+                                        </th>
                                       </tr>
-                                    ))}
-                                  </tbody>
-                                </table>
+                                    </thead>
+                                    <tbody className="bg-white divide-y divide-gray-200">
+                                      {data.summary.buoiHoc.map((row, idx) => (
+                                        <tr key={idx} className="hover:bg-gray-50">
+                                          <td className="px-4 py-2 text-sm text-gray-900 border-r">
+                                            {row.ten_khoa}
+                                          </td>
+                                          <td className="px-4 py-2 text-sm text-gray-900 text-center">
+                                            {row.so_luot || 0}
+                                          </td>
+                                        </tr>
+                                      ))}
+                                    </tbody>
+                                  </table>
+                                </div>
                               </div>
-                            </div>
+                            )}
 
                             {/* Số giảng viên */}
-                            <div>
-                              <h3 className="text-base font-semibold mb-3">Số giảng viên được phân công</h3>
-                              <div className="overflow-x-auto">
-                                <table className="min-w-full divide-y divide-gray-200 border border-gray-200">
-                                  <thead className="bg-gray-50">
-                                    <tr>
-                                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-700 uppercase border-r">Khoa/Bộ môn</th>
-                                      <th className="px-4 py-3 text-center text-xs font-medium text-gray-700 uppercase">Số giảng viên</th>
-                                    </tr>
-                                  </thead>
-                                  <tbody className="bg-white divide-y divide-gray-200">
-                                    {data.summary.giangVien.map((row, idx) => (
-                                      <tr key={idx} className="hover:bg-gray-50">
-                                        <td className="px-4 py-2 text-sm text-gray-900 border-r">{row.ten_khoa}</td>
-                                        <td className="px-4 py-2 text-sm text-gray-900 text-center">{row.so_giang_vien || 0}</td>
+                            {data.summary.giangVien && Array.isArray(data.summary.giangVien) && (
+                              <div>
+                                <h3 className="text-base font-semibold mb-3">
+                                  Số giảng viên được phân công
+                                </h3>
+                                <div className="overflow-x-auto">
+                                  <table className="min-w-full divide-y divide-gray-200 border border-gray-200">
+                                    <thead className="bg-gray-50">
+                                      <tr>
+                                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-700 uppercase border-r">
+                                          Khoa/Bộ môn
+                                        </th>
+                                        <th className="px-4 py-3 text-center text-xs font-medium text-gray-700 uppercase">
+                                          Số giảng viên
+                                        </th>
                                       </tr>
-                                    ))}
-                                  </tbody>
-                                </table>
+                                    </thead>
+                                    <tbody className="bg-white divide-y divide-gray-200">
+                                      {data.summary.giangVien.map((row, idx) => (
+                                        <tr key={idx} className="hover:bg-gray-50">
+                                          <td className="px-4 py-2 text-sm text-gray-900 border-r">
+                                            {row.ten_khoa}
+                                          </td>
+                                          <td className="px-4 py-2 text-sm text-gray-900 text-center">
+                                            {row.so_giang_vien || 0}
+                                          </td>
+                                        </tr>
+                                      ))}
+                                    </tbody>
+                                  </table>
+                                </div>
                               </div>
-                            </div>
+                            )}
                           </div>
                         )}
                       </div>
                     )}
                   </>
                 ) : (
-                  /* Sheet bình thường không có summary */
+                  /* Fallback cho sheet không có cấu trúc details */
                   <div>
                     <div className="mb-4 flex items-center justify-between">
                       <h2 className="text-xl font-bold text-gray-800">
@@ -236,7 +278,7 @@ export default function ReportsPage() {
                         Tổng số: <span className="font-semibold">{Array.isArray(data) ? data.length : 0}</span> bản ghi
                       </p>
                     </div>
-                    <ReportTable data={data} />
+                    <ReportTable data={Array.isArray(data) ? data : []} />
                   </div>
                 )}
               </div>

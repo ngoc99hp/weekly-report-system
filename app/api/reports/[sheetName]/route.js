@@ -38,17 +38,25 @@ export async function GET(request, { params }) {
     const details = await getSheetData(sheetName, tuan);
     const title = SHEET_TITLES[sheetName] || sheetName;
 
+    // ✅ FIX: Luôn trả về cấu trúc nhất quán
+    let responseData = {
+      details: details,  // Luôn có details
+      summary: null      // Mặc định null
+    };
+
     // Các sheet đặc biệt cần thêm bảng thống kê
-    let summary = null;
-    
     if (sheetName === SHEET_NAMES.KHONG_GHI_SO_DAU_BAI) {
-      summary = await getKhongGhiSoDauBaiTheoKhoa(tuan);
+      const summaryData = await getKhongGhiSoDauBaiTheoKhoa(tuan);
+      responseData.summary = Array.isArray(summaryData) ? summaryData : [];
     } else if (sheetName === SHEET_NAMES.PHAN_CONG_GIANG_DAY) {
       const [buoiHoc, giangVien] = await Promise.all([
         getPhanCongGiangDayTheoKhoa(tuan),
         getSoGiangVienPhanCongTheoKhoa(tuan)
       ]);
-      summary = { buoiHoc, giangVien };
+      responseData.summary = { 
+        buoiHoc: Array.isArray(buoiHoc) ? buoiHoc : [], 
+        giangVien: Array.isArray(giangVien) ? giangVien : [] 
+      };
     }
 
     return NextResponse.json({
@@ -57,7 +65,7 @@ export async function GET(request, { params }) {
       sheetName,
       title,
       count: Array.isArray(details) ? details.length : null,
-      data: summary ? { details, summary } : details
+      data: responseData  // ✅ Luôn có cấu trúc { details, summary }
     });
 
   } catch (error) {
