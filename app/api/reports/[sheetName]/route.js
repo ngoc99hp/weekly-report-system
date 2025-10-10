@@ -1,6 +1,11 @@
 import { NextResponse } from 'next/server';
 import { getSheetData } from '@/lib/index';
 import { SHEET_NAMES, SHEET_TITLES } from '@/lib/constants';
+import { 
+  getKhongGhiSoDauBaiTheoKhoa, 
+  getPhanCongGiangDayTheoKhoa,
+  getSoGiangVienPhanCongTheoKhoa 
+} from '@/lib/detailQueries';
 
 /**
  * GET /api/reports/[sheetName]?tuan=1
@@ -29,17 +34,30 @@ export async function GET(request, { params }) {
       }, { status: 400 });
     }
 
-    // Lấy data
-    const data = await getSheetData(sheetName, tuan);
+    // Lấy data chi tiết
+    const details = await getSheetData(sheetName, tuan);
     const title = SHEET_TITLES[sheetName] || sheetName;
+
+    // Các sheet đặc biệt cần thêm bảng thống kê
+    let summary = null;
+    
+    if (sheetName === SHEET_NAMES.KHONG_GHI_SO_DAU_BAI) {
+      summary = await getKhongGhiSoDauBaiTheoKhoa(tuan);
+    } else if (sheetName === SHEET_NAMES.PHAN_CONG_GIANG_DAY) {
+      const [buoiHoc, giangVien] = await Promise.all([
+        getPhanCongGiangDayTheoKhoa(tuan),
+        getSoGiangVienPhanCongTheoKhoa(tuan)
+      ]);
+      summary = { buoiHoc, giangVien };
+    }
 
     return NextResponse.json({
       status: 'success',
       tuan,
       sheetName,
       title,
-      count: Array.isArray(data) ? data.length : null,
-      data
+      count: Array.isArray(details) ? details.length : null,
+      data: summary ? { details, summary } : details
     });
 
   } catch (error) {

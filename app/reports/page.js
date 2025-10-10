@@ -126,16 +126,119 @@ export default function ReportsPage() {
             {activeTab === SHEET_NAMES.TUAN ? (
               <SummaryDashboard data={data} />
             ) : (
-              <div>
-                <div className="mb-4 flex items-center justify-between">
-                  <h2 className="text-xl font-bold text-gray-800">
-                    {getSheetTitle(activeTab)}
-                  </h2>
-                  <p className="text-sm text-gray-600">
-                    Tổng số: <span className="font-semibold">{Array.isArray(data) ? data.length : 0}</span> bản ghi
-                  </p>
-                </div>
-                <ReportTable data={data} />
+              <div className="space-y-6">
+                {/* Kiểm tra xem có bảng thống kê không */}
+                {data.details ? (
+                  <>
+                    {/* Bảng chi tiết */}
+                    <div>
+                      <div className="mb-4 flex items-center justify-between">
+                        <h2 className="text-xl font-bold text-gray-800">
+                          {getSheetTitle(activeTab)} - Danh sách chi tiết
+                        </h2>
+                        <p className="text-sm text-gray-600">
+                          Tổng số: <span className="font-semibold">{data.details.length || 0}</span> bản ghi
+                        </p>
+                      </div>
+                      <ReportTable data={data.details} />
+                    </div>
+
+                    {/* Bảng thống kê theo khoa (nếu có) */}
+                    {data.summary && (
+                      <div>
+                        <h2 className="text-xl font-bold text-gray-800 mb-4">
+                          Thống kê theo khoa/bộ môn
+                        </h2>
+                        
+                        {/* Sheet KhongGhiSoDauBai */}
+                        {activeTab === SHEET_NAMES.KHONG_GHI_SO_DAU_BAI && (
+                          <div className="overflow-x-auto">
+                            <table className="min-w-full divide-y divide-gray-200 border border-gray-200">
+                              <thead className="bg-gray-50">
+                                <tr>
+                                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-700 uppercase border-r">Khoa/Bộ môn</th>
+                                  <th className="px-4 py-3 text-center text-xs font-medium text-gray-700 uppercase">Số giảng viên chưa ghi</th>
+                                </tr>
+                              </thead>
+                              <tbody className="bg-white divide-y divide-gray-200">
+                                {data.summary.map((row, idx) => (
+                                  <tr key={idx} className="hover:bg-gray-50">
+                                    <td className="px-4 py-2 text-sm text-gray-900 border-r">{row.ten_khoa}</td>
+                                    <td className="px-4 py-2 text-sm text-gray-900 text-center">{row.sogiangvien || 0}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        )}
+
+                        {/* Sheet PhanCongGiangDay */}
+                        {activeTab === SHEET_NAMES.PHAN_CONG_GIANG_DAY && (
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            {/* Số lượt buổi học */}
+                            <div>
+                              <h3 className="text-base font-semibold mb-3">Số lượt buổi học phân công</h3>
+                              <div className="overflow-x-auto">
+                                <table className="min-w-full divide-y divide-gray-200 border border-gray-200">
+                                  <thead className="bg-gray-50">
+                                    <tr>
+                                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-700 uppercase border-r">Khoa/Bộ môn</th>
+                                      <th className="px-4 py-3 text-center text-xs font-medium text-gray-700 uppercase">Số lượt</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody className="bg-white divide-y divide-gray-200">
+                                    {data.summary.buoiHoc.map((row, idx) => (
+                                      <tr key={idx} className="hover:bg-gray-50">
+                                        <td className="px-4 py-2 text-sm text-gray-900 border-r">{row.ten_khoa}</td>
+                                        <td className="px-4 py-2 text-sm text-gray-900 text-center">{row.so_luot || 0}</td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
+                            </div>
+
+                            {/* Số giảng viên */}
+                            <div>
+                              <h3 className="text-base font-semibold mb-3">Số giảng viên được phân công</h3>
+                              <div className="overflow-x-auto">
+                                <table className="min-w-full divide-y divide-gray-200 border border-gray-200">
+                                  <thead className="bg-gray-50">
+                                    <tr>
+                                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-700 uppercase border-r">Khoa/Bộ môn</th>
+                                      <th className="px-4 py-3 text-center text-xs font-medium text-gray-700 uppercase">Số giảng viên</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody className="bg-white divide-y divide-gray-200">
+                                    {data.summary.giangVien.map((row, idx) => (
+                                      <tr key={idx} className="hover:bg-gray-50">
+                                        <td className="px-4 py-2 text-sm text-gray-900 border-r">{row.ten_khoa}</td>
+                                        <td className="px-4 py-2 text-sm text-gray-900 text-center">{row.so_giang_vien || 0}</td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  /* Sheet bình thường không có summary */
+                  <div>
+                    <div className="mb-4 flex items-center justify-between">
+                      <h2 className="text-xl font-bold text-gray-800">
+                        {getSheetTitle(activeTab)}
+                      </h2>
+                      <p className="text-sm text-gray-600">
+                        Tổng số: <span className="font-semibold">{Array.isArray(data) ? data.length : 0}</span> bản ghi
+                      </p>
+                    </div>
+                    <ReportTable data={data} />
+                  </div>
+                )}
               </div>
             )}
           </div>
