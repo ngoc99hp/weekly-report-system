@@ -17,11 +17,12 @@ export function usePagination(data, itemsPerPage = 10) {
   
   // Lấy data của trang hiện tại
   const currentData = useMemo(() => {
-    if (!data || data.length === 0) return [];
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    const endIndex = startIndex + itemsPerPage;
-    return data.slice(startIndex, endIndex);
-  }, [data, currentPage, itemsPerPage]);
+  if (!Array.isArray(data)) return [];
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  return data.slice(startIndex, endIndex);
+}, [data, currentPage, itemsPerPage]);
+
 
   // Reset về trang 1 khi data thay đổi
   useMemo(() => {
