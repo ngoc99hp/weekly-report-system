@@ -56,11 +56,72 @@ export default function ReportsPage() {
 
   const handleExport = async () => {
     try {
+      setLoading(true);
+      
+      // Import động để tránh lỗi SSR
+      const { exportToExcel } = await import('@/lib/excelExport');
+      
+      // Gọi API để lấy tất cả data
       const url = `/api/reports/export?tuan=${selectedWeek}&sheets=all`;
-      window.open(url, '_blank');
+      const res = await fetch(url);
+      const result = await res.json();
+      
+      if (result.status === 'success') {
+        // Export ra Excel
+        const exportResult = exportToExcel(selectedWeek, result.data);
+        
+        if (exportResult.success) {
+          alert(`✅ Xuất báo cáo thành công!\nFile: ${exportResult.fileName}`);
+        } else {
+          alert(`❌ Lỗi khi xuất file: ${exportResult.error}`);
+        }
+      } else {
+        alert(`❌ Lỗi khi tải dữ liệu: ${result.message}`);
+      }
     } catch (err) {
       console.error('Export error:', err);
-      alert('Lỗi khi xuất báo cáo');
+      alert(`❌ Lỗi khi xuất báo cáo: ${err.message}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // ✅ Hàm export sheet hiện tại
+  const handleExportCurrentSheet = async () => {
+    try {
+      setLoading(true);
+      
+      // Import động
+      const { exportCurrentSheet } = await import('@/lib/excelExport');
+      
+      // Lấy title của sheet hiện tại
+      const sheetTitles = {
+        [SHEET_NAMES.SINH_VIEN_VANG]: 'Danh sách sinh viên vắng',
+        [SHEET_NAMES.SINH_VIEN_VANG2]: 'Sinh viên vắng theo buổi học',
+        [SHEET_NAMES.THOI_KHOA_BIEU_TUAN_TIEP]: 'Thời khóa biểu tuần tiếp theo',
+        [SHEET_NAMES.NGHI_DAY]: 'Danh sách nghỉ dạy',
+        [SHEET_NAMES.BO_SUNG]: 'Danh sách dạy bổ sung',
+        [SHEET_NAMES.KHONG_GHI_SO_DAU_BAI]: 'Không ghi sổ đầu bài',
+        [SHEET_NAMES.KHONG_HOAN_THANH]: 'Không hoàn thành buổi học',
+        [SHEET_NAMES.NGHI_20]: 'Sinh viên vắng >= 20% tiết',
+        [SHEET_NAMES.PHAN_CONG_GIANG_DAY]: 'Phân công giảng dạy',
+      };
+      
+      const title = sheetTitles[activeTab] || activeTab;
+      
+      // Export
+      const exportResult = exportCurrentSheet(selectedWeek, activeTab, data, title);
+      
+      if (exportResult.success) {
+        alert(`✅ Xuất sheet thành công!\nFile: ${exportResult.fileName}`);
+      } else {
+        alert(`❌ Lỗi khi xuất file: ${exportResult.error}`);
+      }
+    } catch (err) {
+      console.error('Export current sheet error:', err);
+      alert(`❌ Lỗi khi xuất sheet: ${err.message}`);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -78,15 +139,32 @@ export default function ReportsPage() {
                 Thống kê tình hình giảng dạy và điểm danh
               </p>
             </div>
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3">
               <WeekSelector 
                 value={selectedWeek} 
                 onChange={setSelectedWeek}
                 onWeeksLoaded={handleWeeksLoaded}
               />
+              
+              {/* Nút Export Sheet hiện tại - chỉ hiện khi không ở tab Tuần */}
+              {activeTab !== SHEET_NAMES.TUAN && (
+                <button
+                  onClick={handleExportCurrentSheet}
+                  disabled={loading || !data}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                  title="Xuất sheet hiện tại"
+                >
+                  <span>📄</span>
+                  <span className="hidden sm:inline">Xuất sheet này</span>
+                </button>
+              )}
+              
+              {/* Nút Export tất cả */}
               <button
                 onClick={handleExport}
-                className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2"
+                disabled={loading}
+                className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                title="Xuất tất cả báo cáo"
               >
                 <span>📥</span>
                 <span>Xuất Excel</span>
@@ -103,7 +181,7 @@ export default function ReportsPage() {
         </div>
       </div>
 
-      {/* Content */}
+      {/* Content - Giữ nguyên phần này */}
       <main className="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
         {loading && (
           <div className="flex items-center justify-center py-12">
@@ -126,7 +204,6 @@ export default function ReportsPage() {
               <SummaryDashboard data={data} />
             ) : (
               <div className="space-y-6">
-                {/* ✅ FIX: Luôn check data.details trước */}
                 {data.details && Array.isArray(data.details) ? (
                   <>
                     {/* Bảng chi tiết */}
@@ -142,7 +219,7 @@ export default function ReportsPage() {
                       <ReportTable data={data.details} />
                     </div>
 
-                    {/* Bảng thống kê theo khoa (nếu có) */}
+                    {/* Bảng thống kê theo khoa */}
                     {data.summary && (
                       <div>
                         <h2 className="text-xl font-bold text-gray-800 mb-4">
@@ -193,7 +270,6 @@ export default function ReportsPage() {
                          typeof data.summary === 'object' && 
                          !Array.isArray(data.summary) && (
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            {/* Số lượt buổi học */}
                             {data.summary.buoiHoc && Array.isArray(data.summary.buoiHoc) && (
                               <div>
                                 <h3 className="text-base font-semibold mb-3">
@@ -228,7 +304,6 @@ export default function ReportsPage() {
                               </div>
                             )}
 
-                            {/* Số giảng viên */}
                             {data.summary.giangVien && Array.isArray(data.summary.giangVien) && (
                               <div>
                                 <h3 className="text-base font-semibold mb-3">
@@ -268,7 +343,6 @@ export default function ReportsPage() {
                     )}
                   </>
                 ) : (
-                  /* Fallback cho sheet không có cấu trúc details */
                   <div>
                     <div className="mb-4 flex items-center justify-between">
                       <h2 className="text-xl font-bold text-gray-800">
